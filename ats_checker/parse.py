@@ -11,7 +11,7 @@ SECTION_ALIASES = {
     "education": r"education|academics",
     "certifications": r"certifications?|licenses?",
 }
-_HEAD = {k: re.compile(rf"^\s*(?:{v})\s*:?\s*$", re.I) for k, v in SECTION_ALIASES.items()}
+_HEAD = {k: re.compile(rf"^\s*#{{0,6}}\s*(?:{v})\s*:?\s*$", re.I) for k, v in SECTION_ALIASES.items()}
 BULLET = re.compile(r"^\s*(?:[-*•▪●◦‣·–]|\d+[.)])\s+")
 NONASCII_BULLET = re.compile(r"[▪●◦‣·]")  # U+2022 round bullet is ATS-safe, so not listed
 # Typographic characters some ATS parsers and legacy systems mangle; render converts them to ASCII equivalents.
