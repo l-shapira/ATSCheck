@@ -22,6 +22,9 @@ ENV/
 *.sqlite
 !ats_checker/data/*.sqlite.gz
 ats_checker/data/taxonomy.sqlite
+taxonomy_sources/esco/skills_*.json
+taxonomy_sources/esco/p0*.json
+taxonomy_sources/esco/probe.json
 
 # Giant data files (>50MB) and external crawl datasets
 skills_insight.csv
