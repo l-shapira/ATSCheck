@@ -1,0 +1,32 @@
+ALEX MERCER
+alex.mercer@example.com | (555) 019-2834 | linkedin.com/in/alexmercer-tech | San Francisco, CA
+
+PROFESSIONAL SUMMARY
+Principal AI Architect and Software Engineering Leader with 8+ years designing scalable machine learning pipelines, agentic workflows, and cloud-native Kubernetes infrastructure. Expert in model optimization (ONNX, PyTorch) and regulatory compliance.
+
+EXPERIENCE
+
+AI PRODUCT INNOVATIONS LLC — San Francisco, CA
+Founder & Principal Architect | Jan 2024 – Present
+• Reduced time-to-prototype from weeks to 2 days by architecting 12 agentic AI workflows using Python, LangChain, and Docker, validating 6 core enterprise use cases that secured $250,000 in pilot commitments.
+• Automated complex unstructured document extraction across 15,000 daily files by deploying an ONNX-quantized DeBERTa pipeline, cutting inference latency by 78% and saving $40,000 in monthly GPU compute.
+• Implemented automated model monitoring and evaluation harnesses measuring hallucination rates, precision, and recall across 4 LLM providers.
+
+ENTERPRISE CLOUD SYSTEMS — Seattle, WA
+Lead Solutions Architect | May 2020 – Dec 2023
+• Prevented service downtime for 50,000+ active enterprise users by redesigning Kubernetes cluster network policies and zero-trust segmentation across 35 production microservices.
+• Enforced SOC 2 compliance across 35 microservices on AWS EKS, establishing automated CI/CD security scanning that eliminated 100% of high-severity vulnerabilities before release.
+• Eliminated manual deployment bottlenecks by authoring Terraform and Ansible automation pipelines, reducing release rollback frequency by 65% across 12 engineering teams.
+
+GLOBAL DATA CORP — New York, NY
+Senior Systems Engineer | Jun 2016 – Apr 2020
+• Resolved database query degradation affecting 10,000 concurrent transactions by restructuring PostgreSQL index schemas and query execution plans, restoring 99.99% system availability.
+• Engineered resilient automated failover mechanisms across multi-region AWS clusters, cutting recovery time objective (RTO) from 45 minutes to under 2 minutes.
+
+TECHNICAL SKILLS
+Languages & Frameworks: Python, TypeScript, Go, PyTorch, LangChain, FastAPI, Docker
+Cloud & DevOps: AWS, Kubernetes, Terraform, Ansible, CI/CD, Zero Trust Architecture
+Data & ML: PostgreSQL, Redis, ONNX Runtime, Hugging Face, Semantic Role Labeling
+
+EDUCATION
+Bachelor of Science in Computer Science | University of California, Berkeley (2016)

@@ -1,0 +1,57 @@
+{
+  "note": "Leadership / scope claims checked by the fact gate. A resume line that uses any 'forms' word of a family must come from a master line that uses any 'forms' or 'support' word of the SAME family. Every tense is listed (no stemmer, no model). In a form, * stands for 0-3 words ('managed * team' = 'managed a 6-person support team'). Words not listed here are never checked: no bonus, no penalty. Families come from the scope verbs in DaveVoyles/resume-builder fact-audit; synonyms come only from the WordNet 3.0 senses named in 'wordnet' (lemmas listed in 'excluded' are left out because resumes use them in a non-leadership sense).",
+  "families": {
+    "lead": {
+      "wordnet": ["head.v.02 (be in charge of)", "head.v.04 (head up)", "spearhead.v.01 (be the leader of)", "direct.v.04 (be in charge of)", "moderate.v.01 (chair: preside over)"],
+      "excluded": ["take, guide, conduct, steer, point (lead.v.01 / steer.v.01: physical direction)", "top, precede (lead.v.08 / precede.v.04: be ahead)"],
+      "forms": ["lead", "leads", "led", "leading", "head up", "heads up", "headed up", "heading up", "headed", "spearhead", "spearheads", "spearheaded", "spearheading", "directed", "directing", "chair", "chairs", "chaired", "chairing"],
+      "support": ["leader", "leadership"]
+    },
+    "manage people": {
+      "wordnet": ["oversee.v.01 (watch and direct: oversee, supervise, superintend, manage)"],
+      "excluded": ["handle, deal, care (manage.v.02: generic)", "monitor (monitor.v.01: keep tabs on)"],
+      "forms": ["managed * team", "managing * team", "manages * team", "manage * team", "managed * teams", "managing * teams", "managed * staff", "managing * staff",
+                "managed * engineers", "managed * analysts", "managed * people", "managed * reports", "managing * reports",
+                "oversee", "oversees", "oversaw", "overseen", "overseeing", "supervise", "supervises", "supervised", "supervising", "superintend", "superintended", "superintending"],
+      "support": ["manage", "manages", "managed", "managing", "manager", "management of", "supervisor", "direct reports"]
+    },
+    "found": {
+      "wordnet": ["establish.v.01 (set up or found) - only 'found' kept"],
+      "excluded": ["establish, set up, launch, institute (establish.v.01: resumes use them for processes and products)"],
+      "forms": ["found", "founds", "founded", "founding", "founder", "co-found", "co-founds", "co-founded", "co-founding", "co-founder", "cofounded", "cofounder"],
+      "support": []
+    },
+    "own": {
+      "wordnet": ["own.v.01 (have ownership or possession of) - only 'own' kept"],
+      "excluded": ["have, possess (own.v.01: generic)"],
+      "forms": ["own", "owns", "owned", "owning", "owner", "ownership"],
+      "support": ["accountable for"]
+    },
+    "architect": {
+      "wordnet": [],
+      "excluded": [],
+      "forms": ["architect", "architects", "architected", "architecting", "re-architect", "re-architects", "re-architected", "re-architecting", "rearchitected"],
+      "support": ["architecture", "architectures", "architectural"]
+    },
+    "from scratch": {
+      "wordnet": [],
+      "excluded": [],
+      "forms": ["from scratch", "from the ground up", "ground-up", "ground up", "greenfield", "zero-to-one", "0-to-1"],
+      "support": []
+    },
+    "sole": {
+      "wordnet": [],
+      "excluded": ["independently, alone (also used for teams working on their own)"],
+      "forms": ["sole", "solely", "single-handed", "single-handedly", "singlehandedly"],
+      "support": []
+    }
+  },
+  "titles": {
+    "note": "Senior titles: supported by the same master line OR any master job title that contains one of the forms.",
+    "director": ["director", "directors"],
+    "head of": ["head of"],
+    "vice president": ["vice president", "vp", "svp", "evp"],
+    "chief": ["chief"],
+    "founder": ["founder", "co-founder", "cofounder"]
+  }
+}

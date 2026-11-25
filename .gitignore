@@ -1,0 +1,70 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+env/
+venv/
+ENV/
+
+# Sensitive environment variables & secrets
+.env
+*.pem
+*.key
+
+# Large cache directories and local model caches
+.hf_cache/
+.nli_cache.*
+*.sqlite
+!ats_checker/data/*.sqlite.gz
+ats_checker/data/taxonomy.sqlite
+
+# Giant data files (>50MB) and external crawl datasets
+skills_insight.csv
+taxonomy_sources/unesco_gst/us.csv
+jobs.db
+ats_boards_cache.json
+scan_report.json
+ai_remote_jobs.csv
+new_ai_remote_jobs.csv
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+!ATSChecker.spec
+
+# Large checkpoints and binary models (>100MB)
+*.ckpt
+*.th
+*.tar.gz
+srl/*.ckpt
+srl/**/*.tar.gz
+srl/**/*.th
+
+# Personal scripts with private personal data
+build_masters.py
+resumes/
+postings/
+# Personal, confidential, and generated candidate files
+LShapira.pdf
+*.pdf
+!sample_resumes/*.pdf
+archive.ignore/
+output/
+!output/.gitkeep
+atsreview.txt
+BusReview.md
+handoff.md
+handoff2.md
+claude.md
+
+# Windows / OS thumbnails & temp files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

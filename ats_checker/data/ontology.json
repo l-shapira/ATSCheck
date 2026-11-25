@@ -1,0 +1,289 @@
+{
+  "skills": {
+    "python": [
+      "python3",
+      "py"
+    ],
+    "javascript": [
+      "js",
+      "ecmascript"
+    ],
+    "typescript": [
+      "ts"
+    ],
+    "kubernetes": [
+      "k8s"
+    ],
+    "terraform": [],
+    "github actions": [
+      "gh actions"
+    ],
+    "ci/cd": [
+      "cicd",
+      "ci cd",
+      "continuous integration",
+      "continuous delivery"
+    ],
+    "aws": [
+      "amazon web services"
+    ],
+    "azure": [
+      "microsoft azure"
+    ],
+    "gcp": [
+      "google cloud",
+      "google cloud platform"
+    ],
+    "sql": [],
+    "postgresql": [
+      "postgres"
+    ],
+    "spark": [
+      "apache spark",
+      "pyspark"
+    ],
+    "kafka": [
+      "apache kafka"
+    ],
+    "docker": [],
+    "palo alto": [
+      "pan-os",
+      "palo alto networks"
+    ],
+    "nac": [
+      "network access control"
+    ],
+    "etl": [],
+    "machine learning": [
+      "ml"
+    ],
+    "react": [
+      "reactjs",
+      "react.js"
+    ],
+    "linux": [],
+    "git": [],
+    "agile": [
+      "scrum"
+    ],
+    "network segmentation": [],
+    "firewall": [
+      "firewalls"
+    ],
+    "claude": [],
+    "chatgpt": [
+      "gpt-4o",
+      "gpt-4",
+      "gpt4",
+      "gpt"
+    ],
+    "gemini": [],
+    "copilot": [
+      "github copilot",
+      "microsoft copilot"
+    ],
+    "midjourney": [],
+    "runway": [],
+    "adobe firefly": [
+      "firefly"
+    ],
+    "elevenlabs": [],
+    "suno": [],
+    "cursor": [],
+    "codex": [],
+    "vs code": [
+      "vscode",
+      "visual studio code"
+    ],
+    "llama": [
+      "llama 2",
+      "llama 3"
+    ],
+    "mixtral": [],
+    "qwen": [
+      "qwen 2.5",
+      "qwen coder"
+    ],
+    "prompt engineering": [],
+    "agentic workflows": [
+      "agentic workflow",
+      "agentic ai"
+    ],
+    "vibe coding": [],
+    "low-code": [
+      "no-code",
+      "low code",
+      "no code"
+    ],
+    "generative ai": [
+      "genai",
+      "gen ai"
+    ],
+    "llm": [
+      "llms",
+      "large language models"
+    ],
+    "rag": [],
+    "langchain": [],
+    "hugging face": [
+      "huggingface"
+    ],
+    "zscaler": [
+      "zia",
+      "zpa"
+    ],
+    "jamf": [],
+    "sccm": [
+      "mecm",
+      "configuration manager"
+    ],
+    "citrix": [],
+    "intune": [],
+    "splunk": [],
+    "cyberark": [],
+    "wireshark": [],
+    "powershell": [],
+    "azure ad": [
+      "entra id",
+      "azure active directory"
+    ],
+    "active directory": [],
+    "pki": [],
+    "mfa": [
+      "multi-factor authentication"
+    ],
+    "zero trust": [],
+    "nist csf": [
+      "nist"
+    ],
+    "iso 27001": [],
+    "devsecops": [],
+    "sdlc": [],
+    "node.js": [
+      "nodejs"
+    ],
+    "office 365": [
+      "microsoft 365",
+      "m365"
+    ],
+    "okta": [],
+    "crowdstrike": [],
+    "servicenow": [],
+    "jira": [],
+    "tableau": [],
+    "power bi": [],
+    "aternity": [],
+    "dynatrace": [],
+    "datadog": [],
+    "new relic": [],
+    "orchestration frameworks": [
+      "orchestration framework",
+      "orchestration tools",
+      "orchestration"
+    ],
+    "compensating controls": [
+      "compensating control"
+    ],
+    "sha-256": [
+      "sha256"
+    ],
+    "rfc 3161": [
+      "rfc3161"
+    ],
+    "ocr": [],
+    "tesseract": [],
+    "chain-of-custody": [],
+    "google search console": [
+      "search console",
+      "gsc"
+    ],
+    "pagespeed insights": [
+      "pagespeed",
+      "psi"
+    ],
+    "bing webmaster tools": [
+      "bing webmaster"
+    ],
+    "rasci": [
+      "raci"
+    ]
+  },
+  "implies": {
+    "gpu": [
+      "llm",
+      "llama",
+      "mixtral",
+      "qwen"
+    ]
+  },
+  "verbs": {
+    "strong": [
+      "architected",
+      "designed",
+      "engineered",
+      "led",
+      "automated",
+      "optimized",
+      "remediated",
+      "migrated",
+      "implemented",
+      "deployed",
+      "integrated",
+      "reduced",
+      "launched",
+      "built",
+      "delivered",
+      "cut",
+      "increased",
+      "improved",
+      "developed",
+      "created",
+      "established",
+      "negotiated",
+      "scaled"
+    ],
+    "weak": [
+      "responsible for",
+      "helped",
+      "assisted",
+      "worked on",
+      "involved in",
+      "participated in",
+      "duties included",
+      "tasked with",
+      "handled",
+      "managed"
+    ]
+  },
+  "ai_fluff": [
+    "spearheaded",
+    "leveraged",
+    "synergy",
+    "synergies",
+    "dynamic",
+    "results-driven",
+    "detail-oriented",
+    "team player",
+    "go-getter",
+    "passionate",
+    "proven track record",
+    "cutting-edge",
+    "best-in-class",
+    "thought leader",
+    "think outside the box",
+    "hit the ground running",
+    "seasoned professional",
+    "innovative solutions",
+    "fast-paced environment",
+    "self-starter",
+    "utilize",
+    "utilized",
+    "delve",
+    "facilitated",
+    "robust",
+    "seamless",
+    "results-oriented",
+    "demonstrated ability to",
+    "in today's fast-paced"
+  ]
+}

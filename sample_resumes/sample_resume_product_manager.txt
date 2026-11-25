@@ -1,0 +1,25 @@
+JORDAN LEE
+jordan.lee@example.com | (555) 018-4921 | linkedin.com/in/jordanlee-pm | New York, NY
+
+PROFESSIONAL SUMMARY
+Senior Product Manager with 7+ years of experience leading cross-functional teams in enterprise SaaS, machine learning products, and cloud platforms. Proven track record aligning engineering and business goals to accelerate time-to-market.
+
+EXPERIENCE
+
+AI PRODUCT INNOVATIONS LLC — New York, NY
+Principal Product Strategist | Jan 2024 – Present
+• Formulated product roadmap and technical architecture for 6 generative AI use cases, deploying 12 modular prototypes that reduced customer evaluation cycles by 45%.
+• Established product discovery operating rhythms, interviewing 60+ enterprise stakeholders to define core ROI metrics and pricing tiers for SaaS offerings.
+• Partnered with engineering to define acceptance criteria and guardrails for automated NLP agents, improving user task completion by 35%.
+
+ENTERPRISE CLOUD SYSTEMS — New York, NY
+Senior Product Manager | May 2020 – Dec 2023
+• Led product delivery for cloud security automation platform, expanding annual recurring revenue (ARR) from $2.4M to $8.1M within 3 years.
+• Defined telemetry and operational health KPIs across 35 services, partnering with engineering to drive sprint planning, backlog grooming, and executive quarterly business reviews.
+
+TECHNICAL SKILLS & COMPETENCIES
+Product Strategy: Roadmap Planning, Agile / Scrum, User Research, OKRs, Operating Rhythms, GTM
+Platforms & Tools: JIRA, Figma, SQL, Google Analytics, AWS, Docker, Python basics
+
+EDUCATION
+Bachelor of Arts in Economics | Columbia University (2016)

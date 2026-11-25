@@ -1,0 +1,22 @@
+[project]
+name = "ats-checker"
+version = "0.1.0"
+description = "ATS verification and resume review analytics (no job-post copying, no fluff)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pdfplumber"]
+fuzzy = ["rapidfuzz"]
+semantic = ["sentence-transformers", "faiss-cpu"]
+nlp = ["spacy"]
+taxonomy = ["wordfreq", "pycountry"]
+dev = ["pytest"]
+
+[project.scripts]
+ats = "ats_checker.cli:main"
+
+[tool.setuptools]
+packages = ["ats_checker"]
+[tool.setuptools.package-data]
+ats_checker = ["data/*.json"]

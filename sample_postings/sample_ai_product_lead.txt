@@ -1,0 +1,19 @@
+Title: Lead AI Solutions Architect
+Company: Nexus Systems
+Location: Remote (US)
+
+About the Role:
+Nexus Systems is seeking an experienced Lead AI Solutions Architect to architect next-generation agentic AI workflows and cloud infrastructure.
+
+Key Responsibilities:
+- Design and implement scalable machine learning and generative AI workflows using Python, PyTorch, and containerized Docker environments.
+- Optimize transformer inference latency and compute costs using ONNX Runtime or similar frameworks.
+- Collaborate with platform security teams to enforce Kubernetes network segmentation and SOC 2 compliance standards.
+- Build resilient infrastructure pipelines utilizing Terraform automation on AWS.
+- Drive rapid prototyping cycles to translate business problems into measurable technical implementations.
+
+Required Qualifications:
+- 5+ years of software engineering and cloud architecture experience.
+- Deep hands-on proficiency in Python, Kubernetes, Docker, and AWS.
+- Demonstrated experience deploying production transformer models or LLM applications with latency optimization.
+- Proven track record of designing high-availability systems with strong problem-solution-outcome metrics.
