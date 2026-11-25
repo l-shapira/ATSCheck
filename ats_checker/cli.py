@@ -276,7 +276,11 @@ def main(argv=None):
         tp = Path(a.tags) if a.tags else (Path(a.jd).with_suffix(".tags.json") if a.jd else None)
         tags = load_tags(str(tp)) if tp and tp.is_file() else None
         rep = score(r, full, tags, adjacency=bool(full))
-        print(render(rep, bool(full)))
+        from .report import generate_grading_report, export_grading_report
+        report_text = generate_grading_report(r, rep, full, a.resume)
+        print(report_text)
+        out_file = export_grading_report(report_text, Path(a.resume).stem)
+        print(f"\n[Grading & Bullet Swap Report saved to: {out_file}]")
         from .parse import format_parse_issues
         parse_review = format_parse_issues(r)
         if parse_review:

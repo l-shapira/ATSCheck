@@ -341,11 +341,10 @@ class App(tk.Tk):
                 try:
                     r = load(path)
                     rep = score(r, job_body)
-                    out = cli_render(rep, bool(job_body))
-                    parse_review = format_parse_issues(r)
-                    if parse_review:
-                        out += "\n\n" + parse_review
-                    out += "\n\n" + render_fixes(recommend(r, rep, jd_body(job_body)))
+                    from .report import generate_grading_report, export_grading_report
+                    out = generate_grading_report(r, rep, job_body, os.path.basename(path))
+                    saved_path = export_grading_report(out, Path(path).stem)
+                    out += f"\n\n[Full Grading & Bullet Swap Report auto-saved to: {saved_path}]"
                 except Exception as exc:
                     out = f"ERROR: {exc}"
                 self.after(0, lambda o=out: self._append_output(o + "\n\n"))

@@ -131,16 +131,10 @@ def scan_resume_folder_interactive():
         try:
             r = load(path)
             rep = score(r, job_body)
-            parse_review = format_parse_issues(r)
-            fix_rec = render_fixes(recommend(r, rep, jd_body(job_body)))
+            from .report import generate_grading_report, export_grading_report
+            rep_text = generate_grading_report(r, rep, job_body, fname)
+            export_grading_report(rep_text, Path(path).stem)
             results.append((fname, rep.final, rep.scores))
-            
-            rep_text = f"=== RESUME: {fname} ===\n"
-            rep_text += cli_render(rep, bool(job_body)) + "\n"
-            if parse_review:
-                rep_text += "\n--- PARSER HYGIENE ISSUES ---\n" + parse_review + "\n"
-            if fix_rec:
-                rep_text += "\n--- RECOMMENDED POINT-ESTIMATED FIXES ---\n" + fix_rec + "\n"
             detailed_reports.append(rep_text)
         except Exception as exc:
             results.append((fname, 0.0, {}))
