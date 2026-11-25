@@ -73,6 +73,13 @@ def _fetch(start: int, size: int, log) -> tuple:
 
 def _pages(raw: Path, log=print):
     raw.mkdir(parents=True, exist_ok=True)
+    consolidated = raw / "skill-career-keywords.json"
+    if consolidated.is_file():
+        d = json.loads(consolidated.read_text(encoding="utf-8"))
+        results = d.get("results", d) if isinstance(d, dict) else d
+        yield from results
+        return
+
     fresh = time.time() - _MAX_AGE_DAYS * 86400
     offset, total = 0, None
     while total is None or offset < total:
