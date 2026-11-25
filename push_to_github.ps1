@@ -61,6 +61,9 @@ $forbiddenPatterns = @(
     "handoff.*\.md",
     "claude\.md",
     "build_masters\.py",
+    "skills_\d+\.json$",
+    "taxonomy_sources/esco/p0.*\.json$",
+    "taxonomy_sources/esco/probe\.json$",
     "\.env$",
     "\.key$",
     "\.pem$",
@@ -74,13 +77,21 @@ $forbiddenPatterns = @(
 $trackedFiles = git ls-files
 $violations = @()
 
+# Verify the consolidated taxonomy file exists and is tracked
+$escoConsolidated = "taxonomy_sources/esco/skill-career-keywords.json"
+if (-not ($trackedFiles -contains $escoConsolidated) -and (Test-Path $escoConsolidated)) {
+    Write-Host "[NOTE] Staging consolidated taxonomy file: $escoConsolidated" -ForegroundColor Cyan
+    git add $escoConsolidated
+    $trackedFiles = git ls-files
+}
+
 foreach ($file in $trackedFiles) {
     # Skip sample templates
     if ($file -match "^sample_resumes/" -or $file -match "^sample_postings/" -or $file -match "^sample_master/") {
         continue
     }
-    # Skip open stackexchange taxonomy files
-    if ($file -match "^taxonomy_sources/stackexchange/") {
+    # Skip open taxonomy files
+    if ($file -match "^taxonomy_sources/stackexchange/" -or $file -eq $escoConsolidated) {
         continue
     }
 

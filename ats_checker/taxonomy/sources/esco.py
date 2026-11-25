@@ -1,8 +1,7 @@
 """ESCO (European Commission): ~13.5k skills and knowledge concepts across all occupations, with alternative labels,
 the skill hierarchy (broader skill / skill group), and which occupations need each skill (essential vs optional).
 
-Fetched from the public ESCO API (the CSV download needs a form). Pages are cached trimmed to English under
-taxonomy_sources/esco/ and reused for 90 days.
+Data is consolidated in uncompressed plain JSON under taxonomy_sources/esco/skill-career-keywords.json.
 """
 import json
 import time
@@ -14,6 +13,7 @@ from pathlib import Path
 NAME = "esco"
 LICENSE = "ESCO - European Commission, free reuse (Commission Decision 2011/833/EU)"
 URL = "https://esco.ec.europa.eu/en/use-esco/use-esco-services-api"
+DATA_FILENAME = "skill-career-keywords.json"
 _API = "https://ec.europa.eu/esco/api/search"
 _PAGE = 100
 _MAX_AGE_DAYS = 90
@@ -73,29 +73,27 @@ def _fetch(start: int, size: int, log) -> tuple:
 
 def _pages(raw: Path, log=print):
     raw.mkdir(parents=True, exist_ok=True)
-    consolidated = raw / "skill-career-keywords.json"
+    consolidated = raw / DATA_FILENAME
     if consolidated.is_file():
         d = json.loads(consolidated.read_text(encoding="utf-8"))
         results = d.get("results", d) if isinstance(d, dict) else d
         yield from results
         return
 
-    fresh = time.time() - _MAX_AGE_DAYS * 86400
+    # If the file does not exist, fetch from API and save consolidated DATA_FILENAME directly
     offset, total = 0, None
+    all_results = []
     while total is None or offset < total:
-        f = raw / f"skills_{offset:05d}.json"
-        if f.exists() and f.stat().st_mtime > fresh:
-            page = json.loads(f.read_text(encoding="utf-8"))
-        else:
-            t, results = _fetch(offset, _PAGE, log)
-            page = {"total": t or total, "results": results}
-            f.write_text(json.dumps(page, ensure_ascii=False), encoding="utf-8")
-            time.sleep(0.5)
-        total = page["total"]
-        yield from page["results"]
-        if not page["results"] and total is None:
+        t, results = _fetch(offset, _PAGE, log)
+        total = t or total
+        all_results.extend(results)
+        if not results and total is None:
             break
         offset += _PAGE
+        time.sleep(0.3)
+
+    consolidated.write_text(json.dumps({"total": len(all_results), "results": all_results}, indent=1, ensure_ascii=False), encoding="utf-8")
+    yield from all_results
 
 
 def load(raw: Path, w) -> str:
