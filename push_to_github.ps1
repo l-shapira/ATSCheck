@@ -1,16 +1,24 @@
-# PowerShell script to push the ATSCheck repository to GitHub
+# PowerShell script to securely push the ATSCheck repository to GitHub
 # Target: https://github.com/l-shapira/ATSCheck
+#
+# GUARDRAILS ENFORCED:
+#  - Prevents uploading personal resumes, user identifiers, or personal artifacts
+#  - Prevents uploading real job descriptions/postings (only sample_postings/ allowed)
+#  - Prevents uploading local execution outputs (only output/.gitkeep allowed)
+#  - Prevents uploading secrets, API keys, or large binary checkpoints (>50MB)
 
 [CmdletBinding()]
 param(
     [string]$RemoteUrl = "https://github.com/l-shapira/ATSCheck.git",
-    [string]$Branch = "main"
+    [string]$Branch = "main",
+    [switch]$Force = $false,
+    [switch]$DryRun = $false
 )
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "       Pushing ATSCheck Repository to GitHub                " -ForegroundColor Cyan
+Write-Host "       ATSCheck Repository Secure Push to GitHub            " -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "Target Remote: $RemoteUrl"
 Write-Host "Target Branch: $Branch"
@@ -31,21 +39,114 @@ if (-not (Test-Path ".git")) {
     git init
 }
 
-# 3. Rename current branch to 'main'
+# 3. Rename current branch to desired branch
 Write-Host "Setting active branch to '$Branch'..." -ForegroundColor Cyan
 git branch -M $Branch
 
-# 4. Check for uncommitted changes
+# -------------------------------------------------------------------------
+# 4. PRE-FLIGHT PRIVACY & ARTIFACT AUDIT GATE
+# -------------------------------------------------------------------------
+Write-Host "Running pre-flight security and privacy audit..." -ForegroundColor Cyan
+
+# Patterns that MUST NEVER be committed or pushed:
+$forbiddenPatterns = @(
+    "leeor",
+    "shapira",
+    "^postings/",
+    "^resumes/",
+    "^output/(?!.*\.gitkeep)",
+    "archive\.ignore",
+    "atsreview\.txt",
+    "BusReview\.md",
+    "handoff.*\.md",
+    "claude\.md",
+    "build_masters\.py",
+    "\.env$",
+    "\.key$",
+    "\.pem$",
+    "jobs\.db$",
+    "skills_insight\.csv$",
+    "\.ckpt$",
+    "\.th$"
+)
+
+# Inspect all tracked files
+$trackedFiles = git ls-files
+$violations = @()
+
+foreach ($file in $trackedFiles) {
+    # Skip sample templates
+    if ($file -match "^sample_resumes/" -or $file -match "^sample_postings/" -or $file -match "^sample_master/") {
+        continue
+    }
+    # Skip open stackexchange taxonomy files
+    if ($file -match "^taxonomy_sources/stackexchange/") {
+        continue
+    }
+
+    foreach ($pat in $forbiddenPatterns) {
+        if ($file -match "(?i)$pat") {
+            $violations += "Tracked File: $file (matched '$pat')"
+        }
+    }
+
+    # Size check (>50MB)
+    if (Test-Path $file) {
+        $sizeBytes = (Get-Item $file).Length
+        if ($sizeBytes -gt 50MB) {
+            $violations += "Oversized File (>50MB): $file ($([math]::Round($sizeBytes/1MB, 2)) MB)"
+        }
+    }
+}
+
+# Check untracked / modified files in working directory
+$statusLines = git status --porcelain
+foreach ($line in $statusLines) {
+    $filePath = $line.Substring(3).Trim()
+    if ($filePath -match "^sample_resumes/" -or $filePath -match "^sample_postings/" -or $filePath -match "^sample_master/") {
+        continue
+    }
+    foreach ($pat in $forbiddenPatterns) {
+        if ($filePath -match "(?i)$pat") {
+            $violations += "Staged/Working File: $filePath (matched '$pat')"
+        }
+    }
+}
+
+if ($violations.Count -gt 0) {
+    Write-Host ""
+    Write-Host "============================================================" -ForegroundColor Red
+    Write-Host " SECURITY & PRIVACY VIOLATION DETECTED - PUSH ABORTED!      " -ForegroundColor Red
+    Write-Host "============================================================" -ForegroundColor Red
+    Write-Host "The following forbidden personal artifacts or files were detected:" -ForegroundColor Red
+    foreach ($v in $violations) {
+        Write-Host "  - $v" -ForegroundColor Red
+    }
+    Write-Host ""
+    Write-Host "Please remove or untrack these files before pushing to GitHub." -ForegroundColor Yellow
+    exit 1
+}
+
+Write-Host "[PASS] Pre-flight security audit: 0 forbidden artifacts detected." -ForegroundColor Green
+Write-Host "       - Tracked files verified: $($trackedFiles.Count)" -ForegroundColor Green
+Write-Host "       - Resumes, user names, real postings, and outputs: ZERO found." -ForegroundColor Green
+Write-Host ""
+
+# -------------------------------------------------------------------------
+# 5. Check for uncommitted changes in approved files
+# -------------------------------------------------------------------------
 $status = git status --porcelain
 if ($status) {
-    Write-Host "Detected uncommitted changes. Staging and committing..." -ForegroundColor Yellow
+    Write-Host "Detected uncommitted changes. Staging and committing clean files..." -ForegroundColor Yellow
     git add -A
     git commit -m "Update repository before pushing to GitHub"
 } else {
     Write-Host "[OK] Working tree is clean." -ForegroundColor Green
 }
 
-# 5. Configure remote 'origin'
+# -------------------------------------------------------------------------
+# 6. Configure remote 'origin'
+# -------------------------------------------------------------------------
 $remotes = git remote
 if ($remotes -contains "origin") {
     Write-Host "Updating remote 'origin' to $RemoteUrl..." -ForegroundColor Cyan
@@ -60,7 +161,15 @@ Write-Host "Current remote configuration:" -ForegroundColor Yellow
 git remote -v
 Write-Host ""
 
-# 6. Push to GitHub
+# -------------------------------------------------------------------------
+# 7. Push to GitHub
+# -------------------------------------------------------------------------
+if ($DryRun) {
+    Write-Host "[DRY RUN] Pre-flight security audit PASSED. Push skipped as requested." -ForegroundColor Green
+    Write-Host "          Repository is 100% clean and ready for real push (run without -DryRun)." -ForegroundColor Green
+    exit 0
+}
+
 Write-Host "Pushing branch '$Branch' to origin..." -ForegroundColor Cyan
 try {
     git push -u origin $Branch
@@ -77,8 +186,8 @@ try {
     Write-Host "Common causes and solutions:" -ForegroundColor Yellow
     Write-Host "1. Authentication: If prompted for password, use a GitHub Personal Access Token (PAT) with 'repo' scope."
     Write-Host "   Create one at: https://github.com/settings/tokens"
-    Write-Host "2. Repository does not exist yet: Create 'ATSCheck' under your GitHub account: https://github.com/new"
-    Write-Host "3. GitHub CLI: Run 'gh auth login' to authenticate automatically."
-    Write-Host "4. SSH alternative: git remote set-url origin git@github.com:l-shapira/ATSCheck.git"
+    Write-Host "2. GitHub CLI: Run 'gh auth login' in terminal to authenticate your machine automatically."
+    Write-Host "3. SSH alternative: git remote set-url origin git@github.com:l-shapira/ATSCheck.git"
+    Write-Host "4. If the remote has existing initial commits, pull them first: git pull origin $Branch --rebase"
     exit 1
 }

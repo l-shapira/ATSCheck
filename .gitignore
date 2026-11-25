@@ -50,7 +50,11 @@ srl/**/*.th
 build_masters.py
 resumes/
 postings/
+taxonomy_sources/approved/
+
 # Personal, confidential, and generated candidate files
+*Leeor*
+*Shapira*
 LShapira.pdf
 *.pdf
 !sample_resumes/*.pdf
@@ -62,6 +66,16 @@ BusReview.md
 handoff.md
 handoff2.md
 claude.md
+
+# Job postings, tags, and master bullet lists outside sample directories
+*MASTER_Bullet_List.md
+!sample_master/MASTER_Bullet_List.md
+*.tags.json
+!sample_postings/*.tags.json
+*.skills.txt
+!sample_postings/*.skills.txt
+*.master.md
+!sample_postings/*.master.md
 
 # Windows / OS thumbnails & temp files
 Thumbs.db
