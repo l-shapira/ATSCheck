@@ -144,11 +144,20 @@ class TestATSSystem(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
         tracked_files = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
         
-        # Check for forbidden files
+        # Check for forbidden files and legacy chunks
         forbidden = [".env", "jobs.db", "skills_insight.csv", "LShapira.pdf", "build_masters.py"]
         for f in tracked_files:
             for forb in forbidden:
                 self.assertFalse(f.endswith(forb), f"Forbidden file is tracked in git: {f}")
+            self.assertFalse(
+                "skills_" in f and f.endswith(".json"),
+                f"Legacy ESCO chunk file should not be tracked: {f}"
+            )
+
+        # Verify consolidated taxonomy exists and is tracked
+        self.assertIn("taxonomy_sources/esco/skill-career-keywords.json", tracked_files,
+                      "Consolidated skill-career-keywords.json is not tracked in git!")
+        self.assertLessEqual(len(tracked_files), 200, f"Expected clean repo under 200 files, found {len(tracked_files)}")
 
         # Check for oversized files (> 50 MB)
         for rel in tracked_files:
@@ -160,7 +169,7 @@ class TestATSSystem(unittest.TestCase):
         # Audit committed files for raw API keys
         env_sample = (ROOT / ".env.example").read_text(encoding="utf-8")
         self.assertNotIn("hf_FJWNC", env_sample, "Active Hugging Face secret found in .env.example!")
-        print(f"[PASS] Git hygiene audit: {len(tracked_files)} tracked files verified. Zero secret leaks, zero oversized files.")
+        print(f"[PASS] Git hygiene audit: {len(tracked_files)} tracked files verified. Zero secret leaks, zero oversized files, zero legacy chunks.")
 
     # --- 8. Standalone Grading Report & Keyword Swap Recommendations ---
     def test_08_grading_report_and_keyword_swaps(self):
@@ -199,6 +208,25 @@ class TestATSSystem(unittest.TestCase):
 
         print(f"[PASS] Standalone Grading Report generated ({len(report_text)} chars) with {len(swaps)} bullet swaps.")
         print(f"       Exported to: {out_path}")
+
+    # --- 9. Consolidated ESCO Taxonomy Loader ---
+    def test_09_consolidated_esco_taxonomy(self):
+        """Verify taxonomy_sources/esco/skill-career-keywords.json loads cleanly without chunk files."""
+        from ats_checker.taxonomy.sources import esco
+        esco_dir = ROOT / "taxonomy_sources" / "esco"
+        target_file = esco_dir / "skill-career-keywords.json"
+
+        self.assertTrue(target_file.is_file(), f"Missing consolidated taxonomy file: {target_file}")
+        self.assertGreater(target_file.stat().st_size, 10 * 1024 * 1024, "skill-career-keywords.json is smaller than expected")
+
+        skills = list(esco._pages(esco_dir))
+        self.assertGreaterEqual(len(skills), 13000, f"Expected >= 13,000 skills, found {len(skills)}")
+        first = skills[0]
+        self.assertIn("uri", first)
+        self.assertIn("label", first)
+        self.assertIn("alt", first)
+        self.assertIn("type", first)
+        print(f"[PASS] Consolidated ESCO taxonomy verified: {len(skills)} skills loaded from {target_file.name}.")
 
 
 if __name__ == "__main__":
