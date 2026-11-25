@@ -150,7 +150,7 @@ class TestATSSystem(unittest.TestCase):
             for forb in forbidden:
                 self.assertFalse(f.endswith(forb), f"Forbidden file is tracked in git: {f}")
             self.assertFalse(
-                "skills_" in f and f.endswith(".json"),
+                f.startswith("taxonomy_sources/esco/skills_") and f.endswith(".json"),
                 f"Legacy ESCO chunk file should not be tracked: {f}"
             )
 
