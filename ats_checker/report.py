@@ -121,8 +121,9 @@ def find_bullet_replacements(resume: Resume, rep: Report, jd_text: str = "") -> 
     return swaps
 
 
-def generate_grading_report(resume: Resume, rep: Report, jd_text: str = "", filename: str = "") -> str:
+def generate_grading_report(resume: Resume, rep: Report, jd_text: str = "", filename: str = "", resume_name: str = "") -> str:
     """Generate the full comprehensive ATS Grading, Missing Keyword & Bullet Replacement Report."""
+    name_display = filename or resume_name or getattr(resume, 'path', 'Current Resume')
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     target_title = rep.title[0] if rep.title[0] else "Target Role"
     grade = _grade_letter(rep.final)
@@ -131,7 +132,7 @@ def generate_grading_report(resume: Resume, rep: Report, jd_text: str = "", file
     lines.append("=" * 80)
     lines.append("                 ATS RESUME GRADING & COMPLIANCE REPORT")
     lines.append("=" * 80)
-    lines.append(f"Resume File:     {filename or getattr(resume, 'path', 'Current Resume')}")
+    lines.append(f"Resume File:     {name_display}")
     lines.append(f"Target Role:     {target_title}")
     lines.append(f"Evaluation Time: {now_str}")
     lines.append(f"Similarity Mode: {rep.backend}")

@@ -162,6 +162,44 @@ class TestATSSystem(unittest.TestCase):
         self.assertNotIn("hf_FJWNC", env_sample, "Active Hugging Face secret found in .env.example!")
         print(f"[PASS] Git hygiene audit: {len(tracked_files)} tracked files verified. Zero secret leaks, zero oversized files.")
 
+    # --- 8. Standalone Grading Report & Keyword Swap Recommendations ---
+    def test_08_grading_report_and_keyword_swaps(self):
+        """Verify standalone report generation, missing keyword breakdown, and bullet replacement engine."""
+        from ats_checker.parse import load
+        from ats_checker.scoring import score
+        from ats_checker.report import generate_grading_report, export_grading_report, find_bullet_replacements
+
+        r = load(str(self.sample_resume))
+        jd_text = self.sample_posting.read_text(encoding="utf-8")
+        rep = score(r, jd_text)
+
+        # 1. Test bullet replacement logic directly
+        swaps = find_bullet_replacements(r, rep, jd_text)
+        self.assertIsInstance(swaps, list)
+        self.assertGreater(len(swaps), 0, "Expected at least one bullet swap recommendation for missing/near keywords")
+        for s in swaps:
+            self.assertIn("keyword", s)
+            self.assertIn("original_bullet", s)
+            self.assertIn("proposed_bullet", s)
+            self.assertIn("reason", s)
+
+        # 2. Test full grading report synthesis
+        report_text = generate_grading_report(r, rep, jd_text, filename=self.sample_resume.name)
+        self.assertIn("ATS RESUME GRADING & COMPLIANCE REPORT", report_text)
+        self.assertIn("OVERALL ATS SCORE:", report_text)
+        self.assertIn("1. FIVE-DIMENSION RUBRIC BREAKDOWN", report_text)
+        self.assertIn("2. MISSING & NEAR-MISS KEYWORDS BREAKDOWN", report_text)
+        self.assertIn("3. BULLET-LEVEL KEYWORD REPLACEMENT & SWAP PLAN", report_text)
+
+        # 3. Test report file export
+        out_path = export_grading_report(report_text, "test_resume_grading")
+        self.assertTrue(Path(out_path).is_file(), f"Report file was not exported to {out_path}")
+        exported_content = Path(out_path).read_text(encoding="utf-8")
+        self.assertEqual(exported_content, report_text)
+
+        print(f"[PASS] Standalone Grading Report generated ({len(report_text)} chars) with {len(swaps)} bullet swaps.")
+        print(f"       Exported to: {out_path}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
