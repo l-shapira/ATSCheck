@@ -42,3 +42,32 @@
 ### O1. Database performance tuning and reliability
 - **O1-A [BEST]** Resolved database query degradation affecting 10,000 concurrent transactions by restructuring PostgreSQL index schemas and query execution plans, restoring 99.99% system availability.
 - **O1-B [KW: high availability]** Restored 99.99% uptime for PostgreSQL databases processing 10,000 transactions per second by eliminating query execution plan regressions.
+
+### O2. Multi-region automated failover
+- **O2-A [BEST]** Engineered resilient automated failover mechanisms across multi-region AWS clusters, cutting recovery time objective (RTO) from 45 minutes to under 2 minutes.
+
+---
+
+## 4. Summary lines, skills bank, credentials
+
+### Summary building blocks (pick 2-3)
+- **S1 [AI leadership]** Principal AI Architect and Systems Leader with 8+ years designing scalable machine learning pipelines and cloud infrastructure.
+- **S2 [Scale & Performance]** Architect with demonstrated success scaling 35+ microservices and cutting inference latency by 78%.
+
+### Skills bank (use the lines that match the posting)
+- **Languages & Frameworks:** Python, TypeScript, Go, PyTorch, LangChain, FastAPI, Docker
+- **Cloud & DevOps:** AWS, Kubernetes, Terraform, Ansible, CI/CD, Zero Trust Architecture
+- **Data & ML:** PostgreSQL, Redis, ONNX Runtime, Hugging Face, Semantic Role Labeling
+
+### Education and certifications
+- University of California, Berkeley - Bachelor of Science in Computer Science
+- Certified Information Systems Security Professional (CISSP)
+
+### Contact
+- ALEX MERCER
+- San Francisco, CA - alex.mercer@example.com - (555) 019-2834 - linkedin.com/in/alexmercer-tech
+
+### Headers (as used)
+- AI Product Innovations LLC, San Francisco, CA, Jan 2024 - Present - Founder & Principal Architect
+- Enterprise Cloud Systems, Seattle, WA, May 2020 - Dec 2023 - Lead Solutions Architect
+- Global Data Corp, New York, NY, Jun 2016 - Apr 2020 - Senior Systems Engineer

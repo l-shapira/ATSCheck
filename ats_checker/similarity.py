@@ -154,13 +154,14 @@ def theme_scores(themes: list, bullets: list):
     for name, lines in themes:
         mat, backend = sim_matrix(lines, bullets)
         scale = 1.0 if backend == "sentence-transformers" else 2.0
-        item_best = [max(r) for r in mat]
-        line_score = sum(item_best) / len(item_best)
+        item_best = [max(r) for r in mat if r]
+        line_score = sum(item_best) / len(item_best) if item_best else 0.0
         text = " ".join(lines)
-        whole, _ = sim_matrix([text], bullets)
-        whole = whole[0]
-        order = sorted(range(len(bullets)), key=lambda j: -(max(r[j] for r in mat) + whole[j]))
-        s = min(1.0, scale * max(line_score, max(whole)))
+        whole, _ = sim_matrix([text], bullets) if text.strip() else ([], backend)
+        whole = whole[0] if whole else []
+        order = sorted(range(len(bullets)), key=lambda j: -((max(r[j] for r in mat if len(r) > j) if mat else 0.0) + (whole[j] if len(whole) > j else 0.0)))
+        max_whole = max(whole) if whole else 0.0
+        s = min(1.0, scale * max(line_score, max_whole))
         note = ""
         if backend == "sentence-transformers" and len(active_models()) > 1:
             v = model_views(text, bullets[order[0]])

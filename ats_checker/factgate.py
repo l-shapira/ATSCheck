@@ -199,10 +199,16 @@ def titles(resume_text: str, master_path: str = DEFAULT_MASTER) -> list:
             out.append(Finding("title", d.group(0), ln, "no master role has these dates"))
             continue
         title, company, _ = match[0]
-        if company.lower() not in ln.lower():
+        has_co = company.lower() in ln.lower()
+        if not has_co and i > 0 and company.lower() in lines[i - 1].lower():
+            has_co = True
+        if not has_co:
             out.append(Finding("title", d.group(0), ln, f"master employer for these dates: {company}"))
         else:
-            shown = re.split(re.escape(company), ln, flags=re.I)[0].strip(" ,-|")
+            if company.lower() in ln.lower():
+                shown = re.split(re.escape(company), ln, flags=re.I)[0].strip(" ,-|")
+            else:
+                shown = re.split(r"\||[-–—]", ln)[0].strip(" ,-|")
             if not shown and i:                            # two-line header: the title sits on the line above
                 shown = lines[i - 1]
             if re.sub(r"\W+", " ", shown).strip().lower() != re.sub(r"\W+", " ", title).strip().lower():
