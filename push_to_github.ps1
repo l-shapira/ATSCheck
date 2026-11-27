@@ -181,6 +181,10 @@ if ($DryRun) {
     exit 0
 }
 
+Write-Host "Configuring git network buffers for repository payload..." -ForegroundColor Cyan
+git config http.postBuffer 524288000
+git config http.sslBackend openssl
+
 Write-Host "Pushing branch '$Branch' to origin..." -ForegroundColor Cyan
 
 # Native git commands write progress to stderr, so temporarily relax ErrorActionPreference
