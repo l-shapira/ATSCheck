@@ -182,23 +182,41 @@ if ($DryRun) {
 }
 
 Write-Host "Pushing branch '$Branch' to origin..." -ForegroundColor Cyan
-try {
-    git push -u origin $Branch
+
+# Native git commands write progress to stderr, so temporarily relax ErrorActionPreference
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+
+$pushArgs = @("push", "-u", "origin", $Branch)
+if ($Force) {
+    $pushArgs += "--force"
+    Write-Host "[NOTE] Using --force push as requested." -ForegroundColor Yellow
+}
+
+& git @pushArgs
+$pushExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEAP
+
+if ($pushExit -eq 0) {
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Green
     Write-Host " SUCCESS: Repository pushed to GitHub!                      " -ForegroundColor Green
     Write-Host " View your repository at: https://github.com/l-shapira/ATSCheck" -ForegroundColor Green
     Write-Host "============================================================" -ForegroundColor Green
-} catch {
+} else {
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Red
-    Write-Host " PUSH FAILED: Authentication or Remote Setup Required       " -ForegroundColor Red
+    Write-Host " PUSH FAILED (exit code $pushExit)                          " -ForegroundColor Red
     Write-Host "============================================================" -ForegroundColor Red
-    Write-Host "Common causes and solutions:" -ForegroundColor Yellow
-    Write-Host "1. Authentication: If prompted for password, use a GitHub Personal Access Token (PAT) with 'repo' scope."
-    Write-Host "   Create one at: https://github.com/settings/tokens"
-    Write-Host "2. GitHub CLI: Run 'gh auth login' in terminal to authenticate your machine automatically."
-    Write-Host "3. SSH alternative: git remote set-url origin git@github.com:l-shapira/ATSCheck.git"
-    Write-Host "4. If the remote has existing initial commits, pull them first: git pull origin $Branch --rebase"
-    exit 1
+    Write-Host "Common resolutions:" -ForegroundColor Yellow
+    Write-Host "1. Non-fast-forward (remote has commits you don't have locally):"
+    Write-Host "   Run with -Force to overwrite remote with this clean build:"
+    Write-Host "     .\push_to_github.ps1 -Force"
+    Write-Host "   Or pull and rebase first:"
+    Write-Host "     git pull origin $Branch --rebase"
+    Write-Host "2. Authentication required:"
+    Write-Host "   Run 'gh auth login' or enter a GitHub Personal Access Token (PAT)."
+    Write-Host "3. SSH setup (if using SSH keys instead of HTTPS):"
+    Write-Host "   git remote set-url origin git@github.com:l-shapira/ATSCheck.git"
+    exit $pushExit
 }
