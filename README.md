@@ -71,7 +71,7 @@ Unlike generative chatbots that risk inventing false qualifications, this engine
 ## Taxonomy Sources & Licensing
 
 The skill ontology integrates validated public data sources:
-- **O*NET 31.0**: U.S. Department of Labor (Creative Commons Attribution 4.0 International).
+- **O\*NET 31.0**: U.S. Department of Labor (Creative Commons Attribution 4.0 International).
 - **ESCO v1.1**: European Commission (Open reuse under Commission Decision 2011/833/EU).
 - **NIST NICE Framework**: National Institute of Standards and Technology (U.S. Government Public Domain).
 - **BLS Occupational Outlook Handbook**: U.S. Bureau of Labor Statistics (U.S. Government Public Domain).

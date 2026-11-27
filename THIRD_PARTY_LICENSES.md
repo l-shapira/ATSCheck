@@ -9,7 +9,7 @@ This repository incorporates datasets, taxonomy resources, and pre-trained model
 - **BERT Semantic Role Labeling** (OntoNotes 5.0 / bert-base-uncased): Apache License 2.0
 
 ## 2. Public Taxonomy Data Sources
-- **O*NET 31.0 Database**: Developed by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+- **O\*NET 31.0 Database**: Developed by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
 - **ESCO v1.1 Classification**: European Skills, Competences, Qualifications and Occupations. Created by the European Commission. Open reuse permitted under Commission Decision 2011/833/EU.
 - **Stack Exchange Tag Synonyms**: Sourced from the Stack Exchange network under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
 - **NIST NICE Framework (SP 800-181)**: National Institute of Standards and Technology. U.S. Government public domain work.
