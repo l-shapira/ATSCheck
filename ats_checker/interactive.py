@@ -229,7 +229,8 @@ def process_master_bullets_interactive():
 
     # ATS Scoring on the assembled resume
     print("\n--- ATS SCORE BREAKDOWN ---")
-    rep = score(assembled, job_body)
+    from .parse import Resume, section
+    rep = score(Resume("assembled", assembled, section(assembled)), job_body)
     print(cli_render(rep, bool(job_body)))
 
     # Save output
@@ -273,7 +274,7 @@ def audit_fact_gate_interactive():
 
     try:
         r = load(resume_path)
-        findings = fact_check(r.text, master_path)
+        findings = fact_check(r.raw, master_path)
         lines = fact_render(findings)
         print("\n--- FACT GATE AUDIT FINDINGS ---")
         if not lines:

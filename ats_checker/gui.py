@@ -389,6 +389,7 @@ class App(tk.Tk):
 
         def _run():
             from .bestfit import BestFit, parse_master
+            from .parse import Resume, section
             from .scoring import score
             from .factgate import check as fact_check, render as fact_render
             from .cli import render as cli_render
@@ -409,7 +410,7 @@ class App(tk.Tk):
                     + ("PASSED: All numbers, tools, and titles match master list.\n\n" if not fg_lines else "\n".join(fg_lines) + "\n\n")
                 ))
                 # ATS Score report
-                rep = score(assembled, job_body)
+                rep = score(Resume("assembled", assembled, section(assembled)), job_body)
                 out = cli_render(rep, True)
                 self.after(0, lambda: self._append_output("--- ATS SCORING REPORT ---\n" + out + "\n\n"))
             except Exception as exc:
@@ -438,7 +439,7 @@ class App(tk.Tk):
                 try:
                     r = load(p)
                     self.after(0, lambda name=os.path.basename(p): self._append_output(f"Auditing: {name}\n"))
-                    findings = fact_check(r.text, self._master_path)
+                    findings = fact_check(r.raw, self._master_path)
                     lines = fact_render(findings)
                     if not lines:
                         msg = "  [PASS] All figures, tools, attributions, and titles verify against master.\n"
