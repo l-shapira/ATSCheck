@@ -245,15 +245,17 @@ def process_master_bullets_interactive():
     if render_choice == "y":
         try:
             from .render import render as do_render
-            docx_out, pdf_out, passed_gates, failures = do_render(str(out_file), str(out_dir), job_body)
-            print(f"DOCX created: {docx_out}")
-            if pdf_out:
-                print(f"PDF created: {pdf_out}")
+            rrep = do_render(str(out_file), str(out_dir), job_body)
+            print(f"DOCX created: {rrep.docx}")
+            if rrep.pdf:
+                print(f"PDF created: {rrep.pdf}")
+            passed_gates = [g.id for g in rrep.gates if g.ok]
+            failures = [f"{g.id}: {g.detail}" for g in rrep.gates if not g.ok]
             print(f"Verification gates passed: {', '.join(passed_gates)}")
             if failures:
-                print(f"Gate warnings: {failures}")
-        except Exception as exc:
-            print(f"Note: Rendering to PDF requires Microsoft Word (COM). DOCX error: {exc}")
+                print(f"Gate warnings: {'; '.join(failures)}")
+        except (Exception, SystemExit) as exc:
+            print(f"Note: Rendering to PDF requires Microsoft Word (COM). Error: {exc}")
 
 
 def audit_fact_gate_interactive():

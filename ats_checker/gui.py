@@ -1,8 +1,11 @@
 """Tkinter GUI for ATS Resume Checker."""
+import datetime
 import os
+import re
 import sys
 import threading
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 
@@ -10,6 +13,19 @@ def _resource_path(rel: str) -> str:
     """Resolve path to bundled data files when running as a PyInstaller exe."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base, rel)
+
+
+def _app_root() -> Path:
+    """Writable root beside the EXE when frozen, or project root from source."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+
+def _output_dir() -> Path:
+    d = _app_root() / "output"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 
 # When running as a PyInstaller exe, __file__ inside the package points to _MEIPASS,
@@ -184,11 +200,9 @@ class App(tk.Tk):
             records = fetch_postings(urls, delay=2.0, progress_cb=_cb)
             txt = records_to_txt(records)
 
-            # Save to postings/ directory beside the project
-            from pathlib import Path
-            import datetime
+            # Save to postings/ directory beside the app
             stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            out_dir = Path(__file__).parent.parent / "postings"
+            out_dir = _app_root() / "postings"
             out_dir.mkdir(exist_ok=True)
             out_path = out_dir / f"jobs_{stamp}.txt"
             out_path.write_text(txt, encoding="utf-8")
@@ -201,7 +215,7 @@ class App(tk.Tk):
     def _on_load_file(self):
         path = filedialog.askopenfilename(
             title="Load job postings file",
-            filetypes=[("Job postings", "*.txt"), ("All files", "*.*")],
+            filetypes=[("Job postings", "*.txt *.md *.json"), ("All files", "*.*")],
         )
         if not path:
             return
@@ -220,10 +234,17 @@ class App(tk.Tk):
                  "role": r.get("role", ""), "body": r.get("description", "")}
                 for i, r in enumerate(records, 1) if r.get("description")
             ]
-        choices = ["— All jobs (combined) —"] + [
-            f"JOB {j['num']} — {j['company']}: {j['role'][:60]}"
-            for j in self._jobs
-        ]
+        if len(self._jobs) == 1:
+            j = self._jobs[0]
+            label = f"{j['company']}: {j['role'][:60]}".strip(": ") or os.path.basename(path)
+            choices = [f"JOB 1 — {label}"]
+        elif len(self._jobs) > 1:
+            choices = ["— All jobs (combined) —"] + [
+                f"JOB {j['num']} — {j['company']}: {j['role'][:60]}"
+                for j in self._jobs
+            ]
+        else:
+            choices = [f"Loaded: {os.path.basename(path)}"]
         self._job_combo["values"] = choices
         self._job_combo.current(0)
         self._status.config(
@@ -254,7 +275,10 @@ class App(tk.Tk):
             if not body:
                 messagebox.showwarning("Empty", "Please paste job description text.")
                 return
-            label = title_ent.get().strip() or "Pasted Job Description"
+            raw_label = title_ent.get().strip()
+            label = raw_label or "Pasted Job Description"
+            if raw_label and not re.search(r"^(?:title|role|job\s+title|position)\s*:", body, re.I | re.M):
+                body = f"Title: {raw_label}\n{body}"
             self._job_text = body
             self._jobs = [{"num": 1, "company": label, "role": label, "body": body}]
             self._job_combo["values"] = [f"JOB 1 — {label}"]
@@ -325,25 +349,35 @@ class App(tk.Tk):
             messagebox.showwarning("No resumes", "Add at least one resume file.")
             return
         job_body = self._selected_job_body()
+        if not job_body.strip():
+            if _count_urls(self._url_text.get("1.0", "end")) > 0:
+                messagebox.showwarning(
+                    "Job Not Fetched",
+                    "You pasted LinkedIn job URL(s) in Step 1. Click 'Fetch' first, or use 'Load file...' / 'Paste text...'.",
+                )
+                return
+            if not messagebox.askyesno(
+                "No Job Posting",
+                "No job posting is loaded. Scan resumes for general quality (P, E, F) without keyword/semantic matching?",
+            ):
+                return
         self._set_busy(True)
         self._append_output("\n" + "=" * 60 + "\n")
 
         def _run():
-            from .parse import load, format_parse_issues
+            from .parse import load
             from .scoring import score
-            from .cli import render as cli_render
-            from .fixes import recommend, render_fixes
-            from .scoring import jd_body
+            from .report import generate_grading_report, export_grading_report
 
+            out_dir = str(_output_dir())
             for path in resumes:
                 self.after(0, lambda p=path: self._append_output(
                     f"Scanning: {os.path.basename(p)}\n"))
                 try:
                     r = load(path)
                     rep = score(r, job_body)
-                    from .report import generate_grading_report, export_grading_report
                     out = generate_grading_report(r, rep, job_body, os.path.basename(path))
-                    saved_path = export_grading_report(out, Path(path).stem)
+                    saved_path = export_grading_report(out, Path(path).stem, out_dir=out_dir)
                     out += f"\n\n[Full Grading & Bullet Swap Report auto-saved to: {saved_path}]"
                 except Exception as exc:
                     out = f"ERROR: {exc}"
@@ -382,38 +416,85 @@ class App(tk.Tk):
             return
         job_body = self._selected_job_body()
         if not job_body.strip():
-            messagebox.showwarning("No Job Posting", "Please select or paste a job posting in Step 1 first.")
+            if _count_urls(self._url_text.get("1.0", "end")) > 0:
+                messagebox.showwarning(
+                    "Job Not Fetched",
+                    "You pasted LinkedIn job URL(s) in Step 1. Click 'Fetch' first, or use 'Load file...' / 'Paste text...'.",
+                )
+            else:
+                messagebox.showwarning("No Job Posting", "Please select or paste a job posting in Step 1 first.")
             return
         self._set_busy(True)
         self._append_output("\n" + "=" * 60 + "\nGENERATING BEST-FIT RESUME FROM MASTER BULLETS\n" + "=" * 60 + "\n")
 
         def _run():
             from .bestfit import BestFit, parse_master
-            from .parse import Resume, section
-            from .scoring import score
+            from .parse import Resume, ascii_typography, section
+            from .scoring import score, jd_title
             from .factgate import check as fact_check, render as fact_render
             from .cli import render as cli_render
+            from .render import build_docx, render as do_render
             try:
                 master = parse_master(self._master_path)
-                bf = BestFit(master, job_body, "Candidate | Targeted Resume", min_per_role=1)
+                target_title = jd_title(job_body) or "Targeted Resume"
+                headline = f"{target_title} | Enterprise Technology Leader"
+                bf = BestFit(master, job_body, headline, min_per_role=1)
                 ids, final = bf.run()
+
+                out_dir = _output_dir()
+                stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                txt_path = out_dir / f"BestFit_Resume_{stamp}.txt"
                 assembled = bf.assemble(ids)
-                self.after(0, lambda: self._append_output(
-                    f"Selected {len(ids)} bullets (Predicted Fit Score: {final:.1f}/100):\n" + ", ".join(ids) + "\n\n"
-                    + "--- ASSEMBLED RESUME TEXT ---\n" + assembled + "\n\n"
+                txt_path.write_text(assembled, encoding="utf-8", newline="\n")
+
+                # Render DOCX + PDF (with 2-page G5 shrink loop and graceful Word COM fallback)
+                render_msgs = [f"Text saved: {txt_path}"]
+                try:
+                    rrep = None
+                    for _ in range(5):
+                        txt_path.write_text(assembled, encoding="utf-8", newline="\n")
+                        rrep = do_render(str(txt_path), str(out_dir), job_body)
+                        failed = {g.id for g in rrep.gates if not g.ok}
+                        if "G5" in failed and len(ids) > 3:
+                            ids, final = bf.shrink(ids)
+                            assembled = bf.assemble(ids)
+                            continue
+                        break
+                    if rrep:
+                        render_msgs.append(f"DOCX saved: {rrep.docx}")
+                        render_msgs.append(f"PDF saved:  {rrep.pdf}")
+                        passed = [g.id for g in rrep.gates if g.ok]
+                        failed_g = [f"{g.id} ({g.detail})" for g in rrep.gates if not g.ok]
+                        render_msgs.append(f"Render gates passed: {', '.join(passed) if passed else 'none'}")
+                        if failed_g:
+                            render_msgs.append(f"Render gate warnings: {'; '.join(failed_g)}")
+                except (Exception, SystemExit) as render_exc:
+                    # Ensure DOCX is still generated even if Word COM PDF export fails
+                    docx_fallback = str(out_dir / f"BestFit_Resume_{stamp}.docx")
+                    try:
+                        build_docx(ascii_typography(assembled), docx_fallback, title=f"BestFit Resume {stamp}")
+                        render_msgs.append(f"DOCX saved: {docx_fallback}")
+                    except Exception as docx_exc:
+                        render_msgs.append(f"DOCX generation failed: {docx_exc}")
+                    render_msgs.append(f"PDF export unavailable (requires Microsoft Word COM): {render_exc}")
+
+                self.after(0, lambda a=assembled, i=ids, f=final, rm=render_msgs: self._append_output(
+                    f"Selected {len(i)} bullets (Predicted Fit Score: {f:.1f}/100):\n" + ", ".join(i) + "\n\n"
+                    + "--- GENERATED FILES ---\n" + "\n".join(rm) + "\n\n"
+                    + "--- ASSEMBLED RESUME TEXT ---\n" + a + "\n\n"
                 ))
                 # Fact gate verification
                 fg_findings = fact_check(assembled, self._master_path)
                 fg_lines = fact_render(fg_findings)
-                self.after(0, lambda: self._append_output(
+                self.after(0, lambda fl=fg_lines: self._append_output(
                     "--- FACT GATE VERIFICATION (G11) ---\n"
-                    + ("PASSED: All numbers, tools, and titles match master list.\n\n" if not fg_lines else "\n".join(fg_lines) + "\n\n")
+                    + ("PASSED: All numbers, tools, and titles match master list.\n\n" if not fl else "\n".join(fl) + "\n\n")
                 ))
                 # ATS Score report
                 rep = score(Resume("assembled", assembled, section(assembled)), job_body)
                 out = cli_render(rep, True)
-                self.after(0, lambda: self._append_output("--- ATS SCORING REPORT ---\n" + out + "\n\n"))
-            except Exception as exc:
+                self.after(0, lambda o=out: self._append_output("--- ATS SCORING REPORT ---\n" + o + "\n\n"))
+            except (Exception, SystemExit) as exc:
                 self.after(0, lambda e=exc: self._append_output(f"ERROR: {e}\n\n"))
             self.after(0, lambda: self._set_busy(False))
 
@@ -469,9 +550,18 @@ class App(tk.Tk):
 
     def _selected_job_body(self) -> str:
         idx = self._job_combo.current()
-        if idx <= 0 or not self._jobs:
+        if len(self._jobs) == 1:
+            return self._jobs[0]["body"]
+        if len(self._jobs) > 1:
+            if idx <= 0:
+                return "\n\n".join(j["body"] for j in self._jobs)
+            return self._jobs[idx - 1]["body"]
+        if self._job_text.strip():
             return self._job_text
-        return self._jobs[idx - 1]["body"]
+        raw = self._url_text.get("1.0", "end").strip()
+        if raw and _count_urls(raw) == 0:
+            return raw
+        return ""
 
     def _append_output(self, text: str):
         self._out.config(state="normal")

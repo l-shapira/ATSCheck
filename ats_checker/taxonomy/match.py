@@ -9,7 +9,7 @@ import sqlite3
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from .db import DB_PATH
+from .db import DB_PATH, ensure_db
 from .text import norm, tokens, MAX_TOKENS, PROPER_ZIPF, CASED
 
 # A one-word alias that is also a very common English word ("design", "sales", "data", "experience") is not taken as
@@ -45,6 +45,12 @@ def use_db(path) -> None:
 
 
 def available() -> bool:
+    if not (_DB[0].exists() and _DB[0].stat().st_size > 0):
+        if _DB[0] == DB_PATH:
+            resolved = ensure_db(_DB[0])
+            if resolved != _DB[0]:
+                _DB[0] = resolved
+                _index.cache_clear()
     return _DB[0].exists() and _DB[0].stat().st_size > 0
 
 

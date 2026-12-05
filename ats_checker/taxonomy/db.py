@@ -1,5 +1,9 @@
 """SQLite store for the merged taxonomy. One row set per source, so each source can be rebuilt on its own."""
+import gzip
+import os
+import shutil
 import sqlite3
+import sys
 from pathlib import Path
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "taxonomy.sqlite"
@@ -26,16 +30,32 @@ CREATE TABLE IF NOT EXISTS meta(source TEXT PRIMARY KEY, version TEXT, fetched T
 """
 
 
-def connect(path: Path = DB_PATH) -> sqlite3.Connection:
+def ensure_db(path: Path = DB_PATH) -> Path:
+    """Return a ready-to-open taxonomy SQLite path, decompressing .gz if needed."""
     path = Path(path)
+    if path.is_file() and path.stat().st_size > 0:
+        return path
+    gz_path = path.with_name(path.name + ".gz")
+    if not gz_path.is_file():
+        return path
+    target = path
+    if getattr(sys, "frozen", False):
+        cache_dir = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "ATSChecker"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        target = cache_dir / path.name
+        if target.is_file() and target.stat().st_size > 0 and target.stat().st_mtime >= gz_path.stat().st_mtime:
+            return target
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".sqlite.tmp")
+    with gzip.open(gz_path, "rb") as f_in, open(tmp, "wb") as f_out:
+        shutil.copyfileobj(f_in, f_out)
+    os.replace(tmp, target)
+    return target
+
+
+def connect(path: Path = DB_PATH) -> sqlite3.Connection:
+    path = ensure_db(Path(path))
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.is_file():
-        gz_path = path.with_name(path.name + ".gz")
-        if gz_path.is_file():
-            import gzip
-            import shutil
-            with gzip.open(gz_path, "rb") as f_in, open(path, "wb") as f_out:
-                shutil.copyfileobj(f_in, f_out)
     con = sqlite3.connect(path, timeout=120)
     con.executescript(SCHEMA)
     return con

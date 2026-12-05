@@ -62,13 +62,22 @@ def active_models() -> list:
 
 def _model(name: str = ""):
     import os
+    import sys
     from pathlib import Path
     name = name or active_models()[0]
     if name not in _LOADED:
         from .env import load_env
         load_env()
         os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
-        os.environ.setdefault("HF_HOME", str(Path(__file__).resolve().parent.parent / ".hf_cache"))
+        if getattr(sys, "frozen", False):
+            meipass_hf = Path(sys._MEIPASS) / ".hf_cache"
+            exe_hf = Path(sys.executable).resolve().parent / ".hf_cache"
+            hf_dir = meipass_hf if meipass_hf.is_dir() else exe_hf
+        else:
+            hf_dir = Path(__file__).resolve().parent.parent / ".hf_cache"
+        os.environ.setdefault("HF_HOME", str(hf_dir))
+        if hf_dir.is_dir():
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
         import torch
         from sentence_transformers import SentenceTransformer
         hf_id, _q, _d, dtype = MODELS[name]

@@ -359,9 +359,9 @@ def format_score(r: Resume):
 
 def score(resume: Resume, jd: str = "", tags: dict = None, adjacency: bool = False) -> Report:
     from .jd_parser import strip_posting_meta
+    title = jd_title(jd)
     jd = strip_posting_meta(jd)
     jd_full = jd
-    title = jd_title(jd)
     jd = jd_body(jd)
     atoms = [a for b in resume.bullets() for a in atomize(b)]
     ans = [analyze(a) for a in atoms]
